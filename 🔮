@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d070a" />
+  <title>Ampolla — Atlante Gotico & Arabico</title>
+  <link id="pwa-manifest" rel="manifest" href="" />
+  <style>
+    :root {
+      --bg: #0c0609;
+      --surface: #170d13;
+      --surface-2: #24141d;
+      --border: #5a2b37;
+      --gold: #dfb567;
+      --gold-soft: #9e7536;
+      --warn: #d9823b;
+      --danger: #c93b4b;
+      --text: #f5ece8;
+      --muted: #bfa7a2;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(124, 24, 43, 0.36) 0%, rgba(12, 6, 9, 0.96) 58%),
+        repeating-linear-gradient(45deg, rgba(223,181,103,0.03) 0 1px, transparent 1px 14px);
+      color: var(--text);
+      min-height: 100dvh;
+      padding: 16px 14px 64px;
+    }
+
+    .app { max-width: 680px; margin: 0 auto; display: grid; gap: 14px; }
+
+    header {
+      text-align: center;
+      border: 1px solid var(--gold-soft);
+      border-radius: 18px 18px 10px 10px;
+      padding: 14px 16px 12px;
+      background: linear-gradient(180deg, rgba(75,13,27,0.52) 0%, rgba(23,13,19,0.94) 100%);
+      box-shadow: inset 0 0 24px rgba(223,181,103,0.12);
+    }
+
+    .arabesque { color: var(--gold); font-size: 0.85rem; letter-spacing: 0.25em; }
+    h1 { margin: 2px 0; font-size: 1.58rem; letter-spacing: 0.14em; color: var(--gold); font-weight: normal; }
+    .subtitle { font-size: 0.84rem; color: var(--muted); }
+
+    .card {
+      background: linear-gradient(180deg, var(--surface) 0%, #11090e 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.55), inset 0 0 0 1px rgba(223,181,103,0.08);
+    }
+
+    .bottle-stage { display: grid; grid-template-columns: 168px 1fr; gap: 14px; align-items: center; }
+    @media (max-width: 500px) { .bottle-stage { grid-template-columns: 1fr; justify-items: center; } }
+
+    .bottle-wrap { width: 164px; height: 242px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
+    .bottle-wrap.shake svg { animation: bottleShake 0.45s ease; }
+    @keyframes bottleShake {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-4deg); }
+      75% { transform: rotate(4deg); }
+    }
+
+    .glass-picker { display: flex; gap: 5px; margin-top: 4px; }
+    .glass-dot {
+      all: unset; width: 18px; height: 18px; border-radius: 50%; cursor: pointer;
+      border: 1px solid rgba(223,181,103,0.55);
+    }
+    .glass-dot.active { outline: 2px solid var(--gold); outline-offset: 1px; }
+
+    .bottle-meta input, .bottle-meta textarea {
+      width: 100%; background: var(--surface-2); border: 1px solid var(--gold-soft);
+      color: var(--text); border-radius: 9px; padding: 8px 11px; font-family: inherit;
+      font-size: 0.92rem; margin-bottom: 8px;
+    }
+    .bottle-meta textarea { min-height: 54px; resize: vertical; font-size: 0.84rem; }
+
+    .intent-bar {
+      font-size: 0.78rem; color: var(--gold); margin-bottom: 8px;
+      padding: 6px 9px; border-radius: 8px; background: rgba(223,181,103,0.08);
+      border: 1px solid rgba(223,181,103,0.22);
+    }
+
+    .selected-list {
+      display: flex; flex-wrap: wrap; gap: 6px; min-height: 54px; max-height: 132px;
+      overflow-y: auto; margin-bottom: 10px;
+    }
+
+    .chip {
+      display: inline-flex; align-items: center; gap: 5px; background: var(--surface-2);
+      border: 1px solid var(--gold-soft); color: var(--text); border-radius: 999px;
+      padding: 4px 8px; font-size: 0.77rem;
+    }
+    .chip button { all: unset; cursor: pointer; color: var(--gold); font-weight: bold; padding: 0 2px; }
+    .qty-btn { border: 1px solid rgba(223,181,103,0.35) !important; border-radius: 6px !important; font-size: 0.7rem !important; }
+
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    button.btn {
+      background: var(--surface-2); border: 1px solid var(--gold-soft); color: var(--gold);
+      border-radius: 9px; padding: 8px 12px; font-family: inherit; font-size: 0.83rem; cursor: pointer;
+    }
+    button.btn.primary {
+      background: linear-gradient(180deg, #8f1d34 0%, #4b0d1b 100%);
+      color: #fff3eb; border-color: var(--gold);
+    }
+
+    .search-box { display: grid; gap: 8px; }
+    .search-box input[type="search"] {
+      width: 100%; background: var(--surface-2); border: 1px solid var(--gold-soft);
+      color: var(--text); border-radius: 10px; padding: 10px 12px; font-size: 0.95rem; font-family: inherit;
+    }
+
+    .quick-props { display: flex; flex-wrap: wrap; gap: 6px; }
+    .prop-btn {
+      background: transparent; border: 1px solid var(--border); color: var(--muted);
+      border-radius: 999px; padding: 4px 10px; font-size: 0.77rem; cursor: pointer;
+    }
+    .prop-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(223,181,103,0.14); }
+
+    .toggle-row { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.8rem; color: var(--muted); }
+    .toggle-row label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+
+    .cat-title {
+      font-size: 0.86rem; text-transform: uppercase; letter-spacing: 0.14em;
+      color: var(--gold); margin: 16px 0 8px; border-bottom: 1px solid rgba(223,181,103,0.3);
+      padding-bottom: 4px; display: flex; justify-content: space-between;
+    }
+    .cat-title:first-child { margin-top: 0; }
+
+    .ingredients-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 9px; }
+
+    .ing-card {
+      background: linear-gradient(180deg, var(--surface-2) 0%, #190d14 100%);
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 9px; color: var(--text); display: grid; gap: 5px;
+    }
+    .ing-card.selected { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); background: #361722; }
+    .ing-card.caution { border-color: rgba(217, 130, 59, 0.75); }
+    .ing-card.toxic { border-color: rgba(201, 59, 75, 0.85); opacity: 0.88; }
+
+    .ing-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+    .ing-select { all: unset; cursor: pointer; display: flex; align-items: center; gap: 8px; flex: 1; }
+    .ing-art { width: 38px; height: 38px; flex: 0 0 auto; border-radius: 8px; background: rgba(12,6,9,0.65); border: 1px solid rgba(223,181,103,0.28); display: flex; align-items: center; justify-content: center; }
+    .ing-name { font-size: 0.88rem; line-height: 1.15; }
+    .ing-cat-sub { font-size: 0.68rem; color: var(--muted); }
+
+    .edit-btn {
+      all: unset; cursor: pointer; font-size: 0.7rem; color: var(--gold);
+      border: 1px solid rgba(223,181,103,0.45); border-radius: 6px; padding: 2px 6px;
+      background: rgba(12,6,9,0.6); flex: 0 0 auto;
+    }
+
+    .ing-props { font-size: 0.72rem; color: var(--muted); }
+    .ing-extra-props { font-size: 0.72rem; color: var(--gold); }
+    .ing-note { font-size: 0.72rem; color: #ead4cd; font-style: italic; border-left: 2px solid var(--gold-soft); padding-left: 6px; }
+
+    .badge { font-size: 0.68rem; padding: 2px 6px; border-radius: 6px; display: inline-block; width: fit-content; }
+    .badge.warn { background: rgba(217,130,59,0.18); color: #ffb374; border: 1px solid rgba(217,130,59,0.5); }
+    .badge.danger { background: rgba(201,59,75,0.22); color: #ff8c99; border: 1px solid rgba(201,59,75,0.6); }
+
+    .safety-box {
+      margin-top: 8px; padding: 9px 11px; border-radius: 9px; font-size: 0.8rem;
+      background: rgba(201,59,75,0.16); border: 1px solid rgba(201,59,75,0.55); color: #ffd6dc;
+      display: none;
+    }
+
+    .saved-item {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 0.86rem;
+    }
+    .saved-meta { font-size: 0.74rem; color: var(--gold); }
+    .saved-note { font-size: 0.78rem; color: var(--muted); font-style: italic; margin-top: 3px; }
+    .empty { color: var(--muted); font-size: 0.84rem; font-style: italic; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 450px; background: var(--surface); border: 1px solid var(--gold-soft);
+      border-radius: 14px; padding: 16px; display: grid; gap: 10px; box-shadow: 0 20px 44px rgba(0,0,0,0.7);
+    }
+    .modal h2 { margin: 0; font-size: 1.08rem; color: var(--gold); font-weight: normal; }
+    .modal label { display: grid; gap: 4px; font-size: 0.8rem; color: var(--muted); }
+    .modal input, .modal textarea, .modal select {
+      width: 100%; background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 8px; padding: 8px 10px; font-family: inherit; font-size: 0.9rem;
+    }
+    .modal textarea { min-height: 74px; resize: vertical; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="arabesque">❖ ☽ ❖</div>
+      <h1>Ampolla</h1>
+      <div class="subtitle">Quaderno alchemico gotico-arabico · Dosaggi · Note & Fasi</div>
+    </header>
+
+    <section class="card bottle-stage">
+      <div class="bottle-wrap" id="bottle-wrap" title="Tocca per agitare l'ampolla">
+        <svg viewBox="0 0 160 240" width="156" height="232" aria-label="Ampolla gotica arabica">
+          <defs>
+            <clipPath id="bottle-clip">
+              <path d="M62 66 L98 66 L104 92 Q138 112 138 154 Q138 202 114 220 L46 220 Q22 202 22 154 Q22 112 56 92 Z" />
+            </clipPath>
+          </defs>
+          <path d="M64 46 Q80 12 96 46 Z" fill="#6b1426" stroke="#dfb567" stroke-width="2" />
+          <rect x="55" y="45" width="50" height="12" rx="4" fill="#3a2618" stroke="#dfb567" stroke-width="1.6" />
+          <circle cx="80" cy="18" r="4" fill="#dfb567" />
+
+          <g clip-path="url(#bottle-clip)">
+            <rect id="glass-bg" x="18" y="62" width="124" height="164" fill="#12090e" />
+            <g id="bottle-layers"></g>
+          </g>
+
+          <path d="M60 57 L100 57 L104 92 Q138 112 138 154 Q138 202 114 220 L46 220 Q22 202 22 154 Q22 112 56 92 Z"
+                fill="none" stroke="#dfb567" stroke-width="2.4" />
+          <path d="M36 144 Q80 124 124 144" fill="none" stroke="rgba(223,181,103,0.45)" stroke-width="1.2" />
+          <path d="M40 124 L40 194" stroke="rgba(255,255,255,0.22)" stroke-width="4" stroke-linecap="round" />
+        </svg>
+        <div class="glass-picker" aria-label="Colore vetro">
+          <button type="button" class="glass-dot" data-glass="#12090e" style="background:#26121b" title="Vetro cremisi scuro"></button>
+          <button type="button" class="glass-dot" data-glass="#171413" style="background:#2f2b29" title="Vetro fumè"></button>
+          <button type="button" class="glass-dot" data-glass="#24170b" style="background:#5c3a16" title="Vetro ambrato"></button>
+        </div>
+      </div>
+
+      <div class="bottle-meta">
+        <input id="potion-name" type="text" placeholder="Nome della miscela (es. Calice d'Ombra)" />
+        <input id="potion-moon" type="text" placeholder="Data o fase lunare (es. Luna Nuova · 31 dic)" />
+        <textarea id="potion-note" placeholder="Intento o osservazioni sulla combinazione..."></textarea>
+        <div id="intent-bar" class="intent-bar">Intento dominante: nessuno</div>
+        <div id="selected-list" class="selected-list"></div>
+        <div id="safety-box" class="safety-box"></div>
+        <div class="row" style="margin-top:8px;">
+          <button class="btn primary" id="save-btn">Salva miscela</button>
+          <button class="btn" id="clear-btn">Svuota</button>
+          <button class="btn" id="new-ing-btn">+ Nuovo ingrediente</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card search-box">
+      <input id="prop-search" type="search" placeholder="Cerca per proprietà (protezione, bando, equilibrio, assorbimento, purificazione, notte...)" />
+      <div class="quick-props" id="quick-props"></div>
+      <div class="toggle-row">
+        <label><input type="checkbox" id="show-toxic" /> Mostra piante tossiche / non da bruciare</label>
+        <label><input type="checkbox" id="smoke-safe-only" /> Solo sicure per il fumo</label>
+      </div>
+    </section>
+
+    <section class="card" id="catalog"></section>
+
+    <section class="card">
+      <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
+        <div>
+          <strong style="color: var(--gold); font-weight: normal;">Miscele salvate</strong>
+          <div id="backup-info" class="empty"></div>
+        </div>
+        <div class="row">
+          <button class="btn" id="export-btn">Esporta JSON</button>
+          <button class="btn" id="import-btn">Importa</button>
+          <input type="file" id="import-file" accept=".json" hidden />
+        </div>
+      </div>
+      <div id="saved-list"></div>
+    </section>
+  </div>
+
+  <!-- Modal Modifica -->
+  <div class="modal-backdrop" id="edit-modal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h2 id="edit-title">Modifica ingrediente</h2>
+      <label>
+        Proprietà extra (separate da virgola, es. protezione, scudo)
+        <input id="edit-props" type="text" placeholder="protezione, bando..." />
+      </label>
+      <label>
+        Nota personale
+        <textarea id="edit-note" placeholder="Corrispondenze, uso o avvisi..."></textarea>
+      </label>
+      <div class="row" style="justify-content: space-between;">
+        <button class="btn" id="edit-reset" type="button">Ripristina</button>
+        <div class="row">
+          <button class="btn" id="edit-cancel" type="button">Annulla</button>
+          <button class="btn primary" id="edit-save" type="button">Salva</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Nuovo Ingrediente -->
+  <div class="modal-backdrop" id="new-modal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h2>Nuovo ingrediente</h2>
+      <label>Nome <input id="new-name" type="text" placeholder="Es. Rosa nera" /></label>
+      <label>
+        Categoria
+        <select id="new-cat">
+          <option>Cristalli</option><option>Piante</option><option>Spezie & Semi</option>
+          <option>Resine & Legni</option><option>Oli</option><option>Metalli</option>
+          <option>Sali & Ceneri</option><option>Materiali Rituali</option><option>Piante tossiche (non bruciare)</option>
+        </select>
+      </label>
+      <label>Colore <input id="new-color" type="color" value="#8f1d34" /></label>
+      <label>Proprietà (separate da virgola) <input id="new-props" type="text" placeholder="protezione, bando, notte" /></label>
+      <label>Nota personale <textarea id="new-note" placeholder="Osservazioni..."></textarea></label>
+      <div class="row" style="justify-content: flex-end;">
+        <button class="btn" id="new-cancel" type="button">Annulla</button>
+        <button class="btn primary" id="new-save" type="button">Aggiungi</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CATS = [
+      "Cristalli", "Piante", "Spezie & Semi", "Resine & Legni",
+      "Oli", "Metalli", "Sali & Ceneri", "Materiali Rituali", "Piante tossiche (non bruciare)"
+    ];
+
+    const BASE_INGREDIENTS = [
+      ["ossidiana", "Ossidiana nera", "Cristalli", "#292530", ["protezione", "bando", "assorbimento"], "ok"],
+      ["ematite", "Ematite", "Cristalli", "#6a707a", ["protezione", "equilibrio", "radicamento"], "ok"],
+      ["ametista", "Ametista", "Cristalli", "#8d58b5", ["equilibrio", "purificazione", "intuizione"], "ok"],
+      ["quarzo-fume", "Quarzo fumè", "Cristalli", "#6c584c", ["assorbimento", "bando", "radicamento"], "ok"],
+      ["tormalina-nera", "Tormalina nera", "Cristalli", "#1b1b22", ["protezione", "bando", "assorbimento"], "ok"],
+      ["quarzo-rosa", "Quarzo rosa", "Cristalli", "#d99bb0", ["empatia", "calma", "armonia"], "ok"],
+      ["quarzo-ialino", "Quarzo ialino", "Cristalli", "#d8e2e8", ["chiarezza", "purificazione", "potenziamento"], "ok"],
+      ["citrina", "Citrina", "Cristalli", "#d9a938", ["fortuna", "gioia", "successo"], "ok"],
+      ["labradorite", "Labradorite", "Cristalli", "#4e7c8a", ["protezione", "intuizione", "visione"], "ok"],
+      ["occhio-tigre", "Occhio di tigre", "Cristalli", "#9e6328", ["protezione", "forza", "resistenza"], "ok"],
+      ["diaspro-rosso", "Diaspro rosso", "Cristalli", "#8c352d", ["forza", "radicamento", "azione"], "ok"],
+      ["avventurina", "Avventurina verde", "Cristalli", "#4f8a68", ["fortuna", "rigenerazione", "equilibrio"], "ok"],
+      ["malachite", "Malachite", "Cristalli", "#1e8459", ["trasformazione", "protezione", "cuore"], "ok"],
+      ["lapislazzuli", "Lapislazzuli", "Cristalli", "#274b9e", ["saggezza", "verita", "notte"], "ok"],
+      ["corniola", "Corniola", "Cristalli", "#cf5b29", ["passione", "coraggio", "azione"], "ok"],
+      ["pietra-luna", "Pietra di luna", "Cristalli", "#c9d4e3", ["intuizione", "cicli", "sogni"], "ok"],
+      ["granato", "Granato", "Cristalli", "#781525", ["vitalita", "passione", "protezione"], "ok"],
+      ["selenite", "Selenite", "Cristalli", "#efeae0", ["purificazione", "chiarezza", "pace"], "ok"],
+      ["pirite", "Pirite", "Cristalli", "#bfa046", ["abbondanza", "scudo", "volonta"], "ok"],
+      ["turchese", "Turchese", "Cristalli", "#369aa6", ["protezione", "viaggi", "armonia"], "ok"],
+      ["onice-nero", "Onice nero", "Cristalli", "#141318", ["bando", "assorbimento", "confine"], "ok"],
+      ["rodonite", "Rodonite", "Cristalli", "#c4687d", ["guarigione", "perdono", "equilibrio"], "ok"],
+      ["rosmarino", "Rosmarino", "Piante", "#4d7c5b", ["protezione", "purificazione", "equilibrio"], "ok"],
+      ["alloro", "Alloro", "Piante", "#356844", ["protezione", "vittoria", "bando"], "ok"],
+      ["salvia-comune", "Salvia comune", "Piante", "#7f9687", ["bando", "purificazione", "chiarezza"], "ok"],
+      ["salvia-bianca", "Salvia bianca", "Piante", "#cfd6ce", ["purificazione", "bando", "rinnovamento"], "caution", "Usare con cautela e in ambienti aerati."],
+      ["camomilla", "Camomilla", "Piante", "#d8be6a", ["equilibrio", "calma", "armonia"], "ok"],
+      ["lavanda", "Lavanda", "Piante", "#8e7cc3", ["calma", "purificazione", "gioia"], "ok"],
+      ["ginepro", "Ginepro", "Piante", "#3d5e4d", ["protezione", "purificazione", "chiarezza"], "ok"],
+      ["basilico", "Basilico", "Piante", "#4a8b46", ["amore", "serenita", "successo"], "ok"],
+      ["menta", "Menta", "Piante", "#58a385", ["chiarezza", "rinnovamento", "serenita"], "ok"],
+      ["calendula", "Calendula", "Piante", "#e38b2d", ["rigenerazione", "serenita", "protezione"], "ok"],
+      ["rosa-nera", "Rosa nera / petali scuri", "Piante", "#4f1221", ["notte", "mistero", "bando"], "ok"],
+      ["rosa-rossa", "Rosa cremisi", "Piante", "#9e1c33", ["amore", "attrazione", "sangue"], "ok"],
+      ["achillea", "Achillea", "Piante", "#c4b69c", ["coraggio", "confine", "amore"], "ok"],
+      ["verbena", "Verbena", "Piante", "#6fa17d", ["purificazione", "protezione", "creativita"], "ok"],
+      ["sambuco", "Fiori di sambuco", "Piante", "#e3decb", ["protezione", "soglia", "benedizione"], "ok"],
+      ["melissa", "Melissa", "Piante", "#6eb078", ["calma", "armonia", "cuore"], "ok"],
+      ["ortica", "Ortica", "Piante", "#3d6b3b", ["bando", "difesa", "forza"], "caution", "Peli urticanti e fumo fastidioso."],
+      ["valeriana", "Radice di valeriana", "Piante", "#7a5e4b", ["sonno", "calma", "radicamento"], "caution", "Odore intenso; evitare inalazioni prolungate."],
+      ["angelica", "Angelica", "Piante", "#8da668", ["protezione", "esorcismo", "luce"], "ok"],
+      ["assenzio", "Assenzio", "Piante", "#6b8262", ["visione", "bando", "notte"], "caution", "Evitare fumo concentrato o uso interno."],
+      ["artemisia", "Artemisia", "Piante", "#8a9986", ["intuizione", "sogni", "protezione"], "caution", "Evitare inalazioni frequenti/intense."],
+      ["ruta", "Ruta", "Piante", "#5e7540", ["protezione", "bando", "purificazione"], "toxic", "Fumo e linfa irritanti/fotosensibilizzanti: NON bruciare."],
+      ["iperico", "Iperico", "Piante", "#c99b2e", ["protezione", "azione", "gioia"], "toxic", "Fotosensibilizzante e con interazioni; non bruciare."],
+      ["cannella", "Cannella", "Spezie & Semi", "#8d4925", ["fortuna", "successo", "azione"], "caution", "Può irritare le vie respiratorie se bruciata in polvere."],
+      ["chiodi-garofano", "Chiodi di garofano", "Spezie & Semi", "#592b24", ["protezione", "fortuna", "successo"], "caution", "Fumo intenso e irritante."],
+      ["anice-stellato", "Anice stellato", "Spezie & Semi", "#7a4a32", ["intuizione", "fortuna", "protezione"], "ok"],
+      ["noce-moscata", "Noce moscata", "Spezie & Semi", "#9c6a44", ["prosperita", "fortuna", "sortilegio"], "caution", "Non ingerire in dosi elevate."],
+      ["pepe-nero", "Pepe nero", "Spezie & Semi", "#2b2829", ["bando", "fuoco", "difesa"], "caution", "Fumo fortemente irritante per occhi e gola."],
+      ["papavero", "Semi di papavero", "Spezie & Semi", "#484d59", ["sogni", "abbondanza", "invisibilita"], "ok"],
+      ["cardamomo", "Cardamomo", "Spezie & Semi", "#7c9c6b", ["amore", "chiarezza", "ospitalita"], "ok"],
+      ["cumino", "Cumino nero", "Spezie & Semi", "#363332", ["protezione", "bando", "scudo"], "ok"],
+      ["zenzero", "Zenzero", "Spezie & Semi", "#c79a52", ["fuoco", "velocita", "potenziamento"], "ok"],
+      ["curcuma", "Curcuma", "Spezie & Semi", "#d99b1e", ["purificazione", "solare", "difesa"], "ok"],
+      ["incenso", "Incenso (Olibano)", "Resine & Legni", "#d6b984", ["purificazione", "protezione", "elevazione"], "ok"],
+      ["mirra", "Mirra", "Resine & Legni", "#6d3b2e", ["bando", "protezione", "assorbimento"], "ok"],
+      ["sangue-drago", "Sangue di drago", "Resine & Legni", "#9e2430", ["potenziamento", "protezione", "bando"], "ok"],
+      ["benzoino", "Benzoino", "Resine & Legni", "#b88456", ["calma", "serenita", "fortuna"], "caution", "Può irritare se bruciato in purezza."],
+      ["copale-bianco", "Copale bianco", "Resine & Legni", "#e6dec8", ["purificazione", "chiarezza", "spiriti"], "ok"],
+      ["copale-nero", "Copale nero", "Resine & Legni", "#3b3536", ["bando", "profondita", "assorbimento"], "ok"],
+      ["palo-santo", "Palo Santo", "Resine & Legni", "#a6855b", ["purificazione", "chiarezza", "armonia"], "ok"],
+      ["sandalo", "Legno di sandalo", "Resine & Legni", "#9c704c", ["meditazione", "calma", "desiderio"], "ok"],
+      ["ambra-resina", "Ambra", "Resine & Legni", "#d47c24", ["calore", "protezione", "attrazione"], "ok"],
+      ["canfora", "Canfora", "Resine & Legni", "#e8eff2", ["purificazione", "protezione", "rigenerazione"], "caution", "Fumo forte e irritante."],
+      ["oliva", "Olio d'oliva", "Oli", "#8d8a34", ["equilibrio", "radicamento", "base"], "ok"],
+      ["ricino", "Olio di ricino", "Oli", "#b69c56", ["bando", "assorbimento", "barriera"], "ok"],
+      ["lavanda-olio", "Olio di lavanda", "Oli", "#8e7cc3", ["equilibrio", "calma", "purificazione"], "ok"],
+      ["cedro", "Olio di cedro", "Oli", "#9c6b43", ["protezione", "radicamento", "chiarezza"], "ok"],
+      ["bergamotto", "Olio di bergamotto", "Oli", "#b5b84b", ["gioia", "chiarezza", "fortuna"], "caution", "Fotosensibilizzante sulla pelle."],
+      ["rosa-olio", "Olio di rosa", "Oli", "#b3324c", ["amore", "cuore", "notte"], "ok"],
+      ["patchouli", "Patchouli", "Oli", "#5c3d2e", ["radicamento", "attrazione", "terra"], "ok"],
+      ["vetiver", "Vetiver", "Oli", "#7a6642", ["ancoraggio", "bando", "silenzio"], "ok"],
+      ["ferro", "Ferro (chiodo/limatura)", "Metalli", "#4e535c", ["protezione", "bando", "confine"], "ok"],
+      ["rame", "Rame", "Metalli", "#b86b43", ["equilibrio", "conduzione", "armonia"], "ok"],
+      ["argento", "Argento", "Metalli", "#cfd6df", ["purificazione", "protezione", "intuizione"], "ok"],
+      ["ottone", "Ottone", "Metalli", "#c29d4c", ["successo", "equilibrio", "chiarezza"], "ok"],
+      ["stagno", "Stagno", "Metalli", "#9ea6ad", ["fortuna", "espansione", "calma"], "ok"],
+      ["piombo", "Piombo simbolico", "Metalli", "#575a61", ["saturno", "vincolo", "assorbimento"], "caution", "Non maneggiare a mani nude o scaldare."],
+      ["sale-nero", "Sale nero rituale", "Sali & Ceneri", "#222026", ["bando", "assorbimento", "scudo"], "ok"],
+      ["sale-grosso", "Sale grosso marino", "Sali & Ceneri", "#e6e8ec", ["purificazione", "confine", "protezione"], "ok"],
+      ["cenere-legna", "Cenere di legna", "Sali & Ceneri", "#6b696e", ["memoria", "radicamento", "chiusura"], "ok"],
+      ["carbone-incenso", "Carbone vegetale", "Sali & Ceneri", "#1c1a1d", ["assorbimento", "fuoco", "base"], "ok"],
+      ["gusci-uovo", "Gusci d'uovo polverizzati", "Materiali Rituali", "#efe6d8", ["protezione", "barriera", "creazione"], "ok"],
+      ["cera-api", "Cera d'api", "Materiali Rituali", "#d6a43e", ["sigillo", "calore", "purezza"], "ok"],
+      ["cera-nera", "Cera nera", "Materiali Rituali", "#241d24", ["bando", "assorbimento", "fine"], "ok"],
+      ["cera-rossa", "Cera cremisi", "Materiali Rituali", "#8c162b", ["forza", "patto", "passione"], "ok"],
+      ["conchiglia", "Conchiglia / Cowrie", "Materiali Rituali", "#d9c7a8", ["acqua", "protezione", "viaggi"], "ok"],
+      ["piuma-corvo", "Piuma scura", "Materiali Rituali", "#2c2936", ["aria", "messaggio", "ombra"], "ok"],
+      ["filo-rosso", "Filo rosso", "Materiali Rituali", "#a81c30", ["legame", "protezione", "destino"], "ok"],
+      ["filo-nero", "Filo nero", "Materiali Rituali", "#1d1b21", ["vincolo", "bando", "confine"], "ok"],
+      ["pergamena", "Carta pergamena", "Materiali Rituali", "#d8c49e", ["scrittura", "intento", "memoria"], "ok"],
+      ["belladonna", "Belladonna", "Piante tossiche (non bruciare)", "#43223b", ["visione", "bando", "ombra"], "toxic", "Altamente tossica. Mai bruciare o ingerire."],
+      ["stramonio", "Stramonio (Datura)", "Piante tossiche (non bruciare)", "#54405c", ["sogni", "bando", "soglia"], "toxic", "Molto tossica e allucinogena se inalata/fumata."],
+      ["mandragora", "Mandragora", "Piante tossiche (non bruciare)", "#5c3b2c", ["protezione", "radicamento", "mistero"], "toxic", "Tossica: solo uso simbolico/visivo."],
+      ["oleandro", "Oleandro", "Piante tossiche (non bruciare)", "#c46b82", ["bando", "confine"], "toxic", "Estremamente tossico anche nel fumo."],
+      ["cicuta", "Cicuta maggiore", "Piante tossiche (non bruciare)", "#4f6348", ["dissoluzione", "bando"], "toxic", "Mortale se ingerita; fumo pericoloso."],
+      ["aconito", "Aconito", "Piante tossiche (non bruciare)", "#3d4d8c", ["bando", "difesa"], "toxic", "Estremamente tossico anche in tracce."],
+      ["elleboro", "Elleboro nero", "Piante tossiche (non bruciare)", "#423947", ["bando", "ossessioni"], "toxic", "Velenoso e irritante per pelle/fumi."]
+    ].map(([id, name, cat, color, props, smoke, note]) => ({ id, name, cat, color, props, smoke, note: note || "" }));
+
+    const QUICK_PROPS = ["protezione", "bando", "equilibrio", "assorbimento", "purificazione", "notte", "intuizione", "confine"];
+
+    const state = {
+      selected: [], // { id, qty }
+      glass: localStorage.getItem("ampolla_glass_v1") || "#12090e",
+      search: "",
+      showToxic: false,
+      smokeSafeOnly: false,
+      editingId: null,
+      added: JSON.parse(localStorage.getItem("ampolla_added_v1") || "[]"),
+      custom: JSON.parse(localStorage.getItem("ampolla_custom_v1") || "{}"),
+      saved: JSON.parse(localStorage.getItem("ampolla_saved_v4") || "[]"),
+      lastExport: localStorage.getItem("ampolla_export_v1") || ""
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const normalize = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+    const allBase = () => [...BASE_INGREDIENTS, ...state.added];
+
+    function getIngredientData(ing) {
+      const c = state.custom[ing.id] || {};
+      const extraProps = Array.isArray(c.extraProps) ? c.extraProps : [];
+      return { ...ing, extraProps, allProps: [...new Set([...ing.props, ...extraProps])], userNote: (c.note || "").trim() };
+    }
+
+    function artSVG(ing, size = 30) {
+      const c = ing.color;
+      if (ing.cat === "Cristalli") return `<svg viewBox="0 0 36 36" width="${size}" height="${size}"><polygon points="18,4 29,14 25,32 11,32 7,14" fill="${c}" stroke="#dfb567" stroke-width="1.4"/><polygon points="18,4 29,14 18,19 7,14" fill="rgba(255,255,255,0.22)"/></svg>`;
+      if (ing.cat === "Oli") return `<svg viewBox="0 0 36 36" width="${size}" height="${size}"><path d="M18,5 C25,15 28,20 28,24 A10,10 0 1,1 8,24 C8,20 11,15 18,5 Z" fill="${c}" stroke="#dfb567" stroke-width="1.3"/></svg>`;
+      if (ing.cat === "Metalli") return `<svg viewBox="0 0 36 36" width="${size}" height="${size}"><rect x="8" y="13" width="20" height="10" rx="3" fill="${c}" stroke="#dfb567" stroke-width="1.3"/><circle cx="27" cy="18" r="3" fill="#dfb567"/></svg>`;
+      if (ing.cat === "Resine & Legni") return `<svg viewBox="0 0 36 36" width="${size}" height="${size}"><polygon points="10,26 14,10 24,8 29,21 21,30" fill="${c}" stroke="#dfb567" stroke-width="1.3"/></svg>`;
+      if (ing.cat === "Sali & Ceneri") return `<svg viewBox="0 0 36 36" width="${size}" height="${size}"><path d="M6,29 Q18,10 30,29 Z" fill="${c}" stroke="#dfb567" stroke-width="1.3"/></svg>`;
+      if (ing.cat === "Materiali Rituali") return `<svg viewBox="0 0 36 36" width="${size}" height="${size}"><circle cx="18" cy="18" r="10" fill="none" stroke="#dfb567" stroke-width="1.5"/><path d="M18,8 L21,15 L28,18 L21,21 L18,28 L15,21 L8,18 L15,15 Z" fill="${c}"/></svg>`;
+      return `<svg viewBox="0 0 36 36" width="${size}" height="${size}"><path d="M8,28 C8,14 18,7 29,8 C28,19 21,29 8,28 Z" fill="${c}" stroke="#dfb567" stroke-width="1.3"/><path d="M10,26 L26,10" stroke="rgba(255,255,255,0.35)" stroke-width="1.2"/></svg>`;
+    }
+
+    function syncGlassDots() {
+      $("glass-bg").setAttribute("fill", state.glass);
+      document.querySelectorAll(".glass-dot").forEach((d) => d.classList.toggle("active", d.dataset.glass === state.glass));
+    }
+
+    function renderQuickProps() {
+      const wrap = $("quick-props"); wrap.innerHTML = "";
+      QUICK_PROPS.forEach((prop) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "prop-btn" + (normalize(state.search) === prop ? " active" : "");
+        b.textContent = prop;
+        b.onclick = () => { state.search = normalize(state.search) === prop ? "" : prop; $("prop-search").value = state.search; renderAll(); };
+        wrap.appendChild(b);
+      });
+    }
+
+    function renderBottle() {
+      const layers = $("bottle-layers"); layers.innerHTML = "";
+      const items = state.selected.map((s) => ({ ...getIngredientData(allBase().find((i) => i.id === s.id) || {}), qty: s.qty })).filter((i) => i.id);
+
+      const oils = items.filter((i) => i.cat === "Oli");
+      if (oils.length) {
+        const last = oils[oils.length - 1];
+        const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        rect.setAttribute("x", "18"); rect.setAttribute("y", String(160 - Math.min(last.qty * 12, 48)));
+        rect.setAttribute("width", "124"); rect.setAttribute("height", "120");
+        rect.setAttribute("fill", last.color); rect.setAttribute("opacity", String(Math.min(0.35 + last.qty * 0.14, 0.82)));
+        layers.appendChild(rect);
+      }
+
+      let cursor = 0;
+      items.filter((i) => i.cat !== "Oli").forEach((ing) => {
+        const reps = Math.min(ing.qty, 3);
+        for (let r = 0; r < reps; r++) {
+          const y = 210 - (cursor % 9) * 13;
+          const x = 36 + ((cursor * 25) % 86);
+          const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+          g.setAttribute("transform", `translate(${x - 10},${y - 10}) scale(0.55)`);
+          g.innerHTML = artSVG(ing, 36).replace(/^<svg[^>]*>|<\/svg>$/g, "");
+          layers.appendChild(g);
+          cursor++;
+        }
+      });
+
+      const counts = {};
+      items.forEach((ing) => ing.allProps.forEach((p) => { counts[p] = (counts[p] || 0) + ing.qty; }));
+      const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 3);
+      $("intent-bar").textContent = top.length ? "Intento dominante: " + top.map(([k, v]) => `${v}× ${k}`).join(" · ") : "Intento dominante: nessuno";
+
+      const list = $("selected-list"); list.innerHTML = "";
+      if (!items.length) {
+        list.innerHTML = '<span class="empty">Tocca un ingrediente per versarlo nell’ampolla.</span>';
+      } else {
+        items.forEach((ing) => {
+          const chip = document.createElement("span"); chip.className = "chip";
+          chip.innerHTML = `${artSVG(ing, 16)} ${ing.name}`;
+          const minus = document.createElement("button"); minus.className = "qty-btn"; minus.textContent = "-";
+          minus.onclick = () => changeQty(ing.id, -1);
+          const q = document.createElement("span"); q.textContent = `${ing.qty}x`;
+          const plus = document.createElement("button"); plus.className = "qty-btn"; plus.textContent = "+";
+          plus.onclick = () => changeQty(ing.id, 1);
+          const rm = document.createElement("button"); rm.textContent = "×";
+          rm.onclick = () => toggleIngredient(ing.id);
+          chip.append(minus, q, plus, rm);
+          list.appendChild(chip);
+        });
+      }
+
+      const warnings = items.filter((i) => i.smoke !== "ok");
+      const box = $("safety-box");
+      if (warnings.length) {
+        box.style.display = "block";
+        box.innerHTML = "<strong>Avviso fumi/sicurezza:</strong> " + warnings.map((w) => `${w.name} (${w.note || "cautela"})`).join(" · ");
+      } else box.style.display = "none";
+    }
+
+    function toggleIngredient(id) {
+      const idx = state.selected.findIndex((s) => s.id === id);
+      if (idx >= 0) state.selected.splice(idx, 1);
+      else state.selected.push({ id, qty: 1 });
+      renderBottle(); renderCatalog();
+    }
+
+    function changeQty(id, delta) {
+      const item = state.selected.find((s) => s.id === id);
+      if (!item) return;
+      item.qty = Math.max(1, Math.min(5, item.qty + delta));
+      renderBottle();
+    }
+
+    function openEditModal(id) {
+      const base = allBase().find((i) => i.id === id); if (!base) return;
+      const data = getIngredientData(base);
+      state.editingId = id;
+      $("edit-title").textContent = `Modifica — ${base.name}`;
+      $("edit-props").value = data.extraProps.join(", ");
+      $("edit-note").value = data.userNote;
+      $("edit-modal").classList.add("open");
+    }
+
+    function renderCatalog() {
+      const q = normalize(state.search);
+      const box = $("catalog"); box.innerHTML = "";
+      const list = allBase().map(getIngredientData).filter((ing) => {
+        if (ing.smoke === "toxic" && !state.showToxic && !q) return false;
+        if (state.smokeSafeOnly && ing.smoke !== "ok") return false;
+        if (!q) return true;
+        return ing.allProps.some((p) => normalize(p).includes(q)) || normalize(ing.name).includes(q) || normalize(ing.userNote).includes(q);
+      });
+      if (!list.length) { box.innerHTML = '<div class="empty">Nessun ingrediente corrisponde ai filtri.</div>'; return; }
+
+      CATS.forEach((cat) => {
+        const items = list.filter((i) => i.cat === cat); if (!items.length) return;
+        const title = document.createElement("div"); title.className = "cat-title";
+        title.innerHTML = `<span>${cat}</span><span>${items.length}</span>`; box.appendChild(title);
+        const grid = document.createElement("div"); grid.className = "ingredients-grid";
+        items.forEach((ing) => {
+          const isSel = state.selected.some((s) => s.id === ing.id);
+          const card = document.createElement("div");
+          card.className = "ing-card" + (isSel ? " selected" : "") + (ing.smoke === "caution" ? " caution" : "") + (ing.smoke === "toxic" ? " toxic" : "");
+          const head = document.createElement("div"); head.className = "ing-head";
+          const sel = document.createElement("button"); sel.type = "button"; sel.className = "ing-select";
+          sel.innerHTML = `<span class="ing-art">${artSVG(ing, 30)}</span><span><strong class="ing-name">${ing.name}</strong><br><span class="ing-cat-sub">${ing.cat}</span></span>`;
+          sel.onclick = () => toggleIngredient(ing.id);
+          const ed = document.createElement("button"); ed.type = "button"; ed.className = "edit-btn"; ed.textContent = "Modifica";
+          ed.onclick = (e) => { e.stopPropagation(); openEditModal(ing.id); };
+          head.append(sel, ed); card.appendChild(head);
+          const p = document.createElement("div"); p.className = "ing-props"; p.textContent = ing.props.join(" · "); card.appendChild(p);
+          if (ing.extraProps.length) { const ep = document.createElement("div"); ep.className = "ing-extra-props"; ep.textContent = "+ " + ing.extraProps.join(" · "); card.appendChild(ep); }
+          if (ing.userNote) { const n = document.createElement("div"); n.className = "ing-note"; n.textContent = ing.userNote; card.appendChild(n); }
+          if (ing.smoke !== "ok") { const b = document.createElement("span"); b.className = "badge " + (ing.smoke === "toxic" ? "danger" : "warn"); b.textContent = ing.smoke === "toxic" ? "Non bruciare / Tossica" : "Cautela fumo"; card.appendChild(b); }
+          grid.appendChild(card);
+        });
+        box.appendChild(grid);
+      });
+    }
+
+    function renderSaved() {
+      $("backup-info").textContent = state.lastExport ? `Ultimo export: ${state.lastExport}` : "Nessun export JSON ancora";
+      const box = $("saved-list"); box.innerHTML = "";
+      if (!state.saved.length) { box.innerHTML = '<div class="empty">Nessuna miscela salvata.</div>'; return; }
+      state.saved.forEach((p, idx) => {
+        const row = document.createElement("div"); row.className = "saved-item";
+        row.innerHTML = `<div><strong>${p.name || "Senza nome"}</strong> <span class="saved-meta">${p.moon ? "· " + p.moon : ""}</span><br><span class="ing-props">${p.items.length} ingredienti</span>${p.note ? `<div class="saved-note">${p.note}</div>` : ""}</div>`;
+        const actions = document.createElement("div"); actions.className = "row";
+        const load = document.createElement("button"); load.className = "btn"; load.textContent = "Apri";
+        load.onclick = () => { $("potion-name").value = p.name || ""; $("potion-moon").value = p.moon || ""; $("potion-note").value = p.note || ""; state.selected = p.items.map((x) => ({ ...x })); renderBottle(); renderCatalog(); };
+        const dup = document.createElement("button"); dup.className = "btn"; dup.textContent = "Duplica";
+        dup.onclick = () => { state.saved.unshift({ ...p, name: (p.name || "Miscela") + " (variazione)" }); localStorage.setItem("ampolla_saved_v4", JSON.stringify(state.saved)); renderSaved(); };
+        const del = document.createElement("button"); del.className = "btn"; del.textContent = "Elimina";
+        del.onclick = () => { state.saved.splice(idx, 1); localStorage.setItem("ampolla_saved_v4", JSON.stringify(state.saved)); renderSaved(); };
+        actions.append(load, dup, del); row.appendChild(actions); box.appendChild(row);
+      });
+    }
+
+    function renderAll() { syncGlassDots(); renderQuickProps(); renderBottle(); renderCatalog(); renderSaved(); }
+
+    document.querySelectorAll(".glass-dot").forEach((d) => d.addEventListener("click", () => { state.glass = d.dataset.glass; localStorage.setItem("ampolla_glass_v1", state.glass); syncGlassDots(); }));
+    $("bottle-wrap").addEventListener("click", (e) => {
+      if (e.target.closest(".glass-dot")) return;
+      const w = $("bottle-wrap"); w.classList.remove("shake"); void w.offsetWidth; w.classList.add("shake");
+    });
+
+    $("prop-search").addEventListener("input", (e) => { state.search = e.target.value; renderQuickProps(); renderCatalog(); });
+    $("show-toxic").addEventListener("change", (e) => { state.showToxic = e.target.checked; renderCatalog(); });
+    $("smoke-safe-only").addEventListener("change", (e) => { state.smokeSafeOnly = e.target.checked; renderCatalog(); });
+
+    $("edit-cancel").addEventListener("click", () => $("edit-modal").classList.remove("open"));
+    $("edit-reset").addEventListener("click", () => { if (!state.editingId) return; delete state.custom[state.editingId]; localStorage.setItem("ampolla_custom_v1", JSON.stringify(state.custom)); $("edit-modal").classList.remove("open"); renderCatalog(); renderBottle(); });
+    $("edit-save").addEventListener("click", () => {
+      if (!state.editingId) return;
+      const extraProps = [...new Set($("edit-props").value.split(",").map(normalize).filter(Boolean))];
+      const note = $("edit-note").value.trim();
+      if (!extraProps.length && !note) delete state.custom[state.editingId]; else state.custom[state.editingId] = { extraProps, note };
+      localStorage.setItem("ampolla_custom_v1", JSON.stringify(state.custom));
+      $("edit-modal").classList.remove("open"); renderCatalog(); renderBottle();
+    });
+
+    $("new-ing-btn").addEventListener("click", () => $("new-modal").classList.add("open"));
+    $("new-cancel").addEventListener("click", () => $("new-modal").classList.remove("open"));
+    $("new-save").addEventListener("click", () => {
+      const name = $("new-name").value.trim(); if (!name) return;
+      const cat = $("new-cat").value, color = $("new-color").value;
+      const props = [...new Set($("new-props").value.split(",").map(normalize).filter(Boolean))];
+      const note = $("new-note").value.trim();
+      state.added.push({ id: "custom-" + Date.now(), name, cat, color, props: props.length ? props : ["personale"], smoke: cat.includes("tossiche") ? "toxic" : "ok", note });
+      localStorage.setItem("ampolla_added_v1", JSON.stringify(state.added));
+      $("new-name").value = ""; $("new-props").value = ""; $("new-note").value = ""; $("new-modal").classList.remove("open"); renderCatalog();
+    });
+
+    $("save-btn").addEventListener("click", () => {
+      if (!state.selected.length) return;
+      state.saved.unshift({ name: $("potion-name").value.trim() || "Miscela senza nome", moon: $("potion-moon").value.trim(), note: $("potion-note").value.trim(), items: state.selected.map((x) => ({ ...x })) });
+      localStorage.setItem("ampolla_saved_v4", JSON.stringify(state.saved)); renderSaved();
+    });
+
+    $("clear-btn").addEventListener("click", () => { state.selected = []; $("potion-name").value = ""; $("potion-moon").value = ""; $("potion-note").value = ""; renderBottle(); renderCatalog(); });
+
+    $("export-btn").addEventListener("click", () => {
+      state.lastExport = new Date().toLocaleString("it-IT");
+      localStorage.setItem("ampolla_export_v1", state.lastExport);
+      const blob = new Blob([JSON.stringify({ saved: state.saved, custom: state.custom, added: state.added, glass: state.glass, lastExport: state.lastExport }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "ampolla-v2-backup.json"; a.click(); URL.revokeObjectURL(url);
+      renderSaved();
+    });
+
+    $("import-btn").addEventListener("click", () => $("import-file").click());
+    $("import-file").addEventListener("change", async (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      try {
+        const d = JSON.parse(await f.text());
+        if (Array.isArray(d.saved)) { state.saved = d.saved; localStorage.setItem("ampolla_saved_v4", JSON.stringify(state.saved)); }
+        if (d.custom && typeof d.custom === "object") { state.custom = d.custom; localStorage.setItem("ampolla_custom_v1", JSON.stringify(state.custom)); }
+        if (Array.isArray(d.added)) { state.added = d.added; localStorage.setItem("ampolla_added_v1", JSON.stringify(state.added)); }
+        if (d.glass) { state.glass = d.glass; localStorage.setItem("ampolla_glass_v1", state.glass); }
+        if (d.lastExport) { state.lastExport = d.lastExport; localStorage.setItem("ampolla_export_v1", state.lastExport); }
+        renderAll();
+      } catch {}
+    });
+
+    const manifest = { name: "Ampolla", short_name: "Ampolla", display: "standalone", background_color: "#0c0609", theme_color: "#0d070a" };
+    $("pwa-manifest").href = "data:application/manifest+json," + encodeURIComponent(JSON.stringify(manifest));
+
+    renderAll();
+  </script>
+</body>
+</html>
